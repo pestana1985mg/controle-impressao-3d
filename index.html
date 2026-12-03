@@ -95,6 +95,14 @@
 
       <!-- Ações Rápidas do Topo -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenQuote" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800 shadow-2xs transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>Orçamento</span>
+        </button>
+
         <button id="btnOpenNewSale" type="button"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -594,6 +602,171 @@
       </div>
     </section>
 
+    <!-- Módulo de Orçamentos (Recolhido por padrão, abre ao clicar em "Orçamento") -->
+    <section id="quoteCard" aria-label="Calculadora e registro de orçamentos"
+      class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-indigo-200 dark:border-indigo-900/70 shadow-sm space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="quoteBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+            PRÉ-IMPRESSÃO / ORÇAMENTO
+          </span>
+          <h2 id="quoteTitle" class="mt-2 text-lg font-bold text-slate-900 dark:text-white">
+            Novo Orçamento de Impressão 3D
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Calcule automaticamente material, tempo de máquina e mão de obra antes de fabricar e salve para aprovar depois.
+          </p>
+        </div>
+        <button id="btnCloseQuote" type="button" aria-label="Fechar orçamento" title="Fechar orçamento"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="quoteForm" class="space-y-4">
+        <input id="editingQuoteId" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="sm:col-span-2">
+            <label for="quoteItem" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Projeto / Peça a Fabricar *</label>
+            <input id="quoteItem" type="text" required placeholder="Ex: Suporte Articulado Webcam"
+              class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="quoteChannel" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cliente / Canal</label>
+            <input id="quoteChannel" type="text" list="channelSuggestions" placeholder="Ex: Carlos / WhatsApp"
+              class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="quoteMaterial" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Material Utilizado</label>
+            <input id="quoteMaterial" type="text" list="materialSuggestions" placeholder="Ex: PLA+, PETG"
+              class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+          <div>
+            <label for="quoteGrams" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Qtd. Material (g) *</label>
+            <input id="quoteGrams" type="number" step="1" min="0" required placeholder="Ex: 85"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="quotePrintHours" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tempo Impressora (h) *</label>
+            <input id="quotePrintHours" type="number" step="0.1" min="0" required placeholder="Ex: 3.5"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="quoteWorkMinutes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Mão de Obra (min) *</label>
+            <input id="quoteWorkMinutes" type="number" step="1" min="0" required placeholder="Ex: 25"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div>
+            <label for="quoteExtras" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Insumos / Taxas (R$)</label>
+            <input id="quoteExtras" type="number" step="0.01" min="0" placeholder="0,00"
+              class="w-full px-3 py-2.5 rounded-xl text-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+
+          <div class="col-span-2 sm:col-span-1">
+            <label for="quoteQuotedPrice" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Preço Orçado (R$)</label>
+            <input id="quoteQuotedPrice" type="number" step="0.01" min="0" placeholder="Auto ou manual"
+              class="w-full px-3 py-2.5 rounded-xl text-sm font-bold border border-indigo-300 dark:border-indigo-700 bg-indigo-50/40 dark:bg-indigo-950/30 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Resumo de Custos Calculados Automaticamente -->
+        <div class="rounded-2xl p-4 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 space-y-3 text-xs tabular-nums">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <span class="block text-[10px] uppercase text-slate-400">Custo Material (+perda)</span>
+              <strong id="qPreviewMatCost" class="text-sm font-bold text-slate-800 dark:text-slate-100">R$ 0,00</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <span class="block text-[10px] uppercase text-slate-400">Impressora (Energ.+Manut.)</span>
+              <strong id="qPreviewEnergyCost" class="text-sm font-bold text-slate-800 dark:text-slate-100">R$ 0,00</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <span class="block text-[10px] uppercase text-slate-400">Mão de Obra</span>
+              <strong id="qPreviewLaborCost" class="text-sm font-bold text-amber-600 dark:text-amber-400">R$ 0,00</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+              <span class="block text-[10px] uppercase text-slate-400">Custo Base Total</span>
+              <strong id="qPreviewTotalBase" class="text-sm font-extrabold text-rose-600 dark:text-rose-400">R$ 0,00</strong>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-200/80 dark:border-brand-900/60">
+              <span class="block text-[10px] uppercase text-brand-700 dark:text-brand-300">Sugestão (2x Custo)</span>
+              <div class="flex items-center justify-between gap-1">
+                <strong id="qPreviewSuggested" class="text-sm font-extrabold text-brand-700 dark:text-brand-300">R$ 0,00</strong>
+                <button id="btnUseSuggestedPrice" type="button"
+                  class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-600 hover:bg-brand-700 text-white cursor-pointer">
+                  Aplicar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">
+              Baseado nas tarifas configuradas em <strong>Configurações &gt; Parâmetros</strong>.
+            </span>
+            <div class="flex items-center gap-2">
+              <button id="btnClearQuoteForm" type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                Limpar
+              </button>
+              <button id="btnSubmitQuote" type="submit"
+                class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition cursor-pointer">
+                Registrar Orçamento
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Lista de Orçamentos Registrados (Estilo Tabela igual a Lançamentos de Vendas) -->
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">
+              Orçamentos Registrados (<span id="quotesCountBadge">0</span>)
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Clique em <strong>Aprovar Pedido</strong> para enviar o orçamento diretamente para a lista <strong>Lançamentos de Vendas</strong>.
+            </p>
+          </div>
+          <input id="quoteSearch" type="search" placeholder="Buscar orçamento..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-3 px-3.5 text-left whitespace-nowrap">Data</th>
+                <th class="py-3 px-3.5 text-left whitespace-nowrap">Projeto / Peça</th>
+                <th class="py-3 px-3.5 text-left whitespace-nowrap">Cliente / Canal</th>
+                <th class="py-3 px-3.5 text-left whitespace-nowrap">Material</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Qtd. (g)</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Tempo (h)</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Custo Base</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Mão de Obra</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Valor Orçado</th>
+                <th class="py-3 px-3.5 text-right whitespace-nowrap">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="quotesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            <tfoot id="quotesTableFoot" class="bg-slate-50 dark:bg-slate-800/70 font-extrabold border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Formulário de Novo Lançamento / Edição (Recolhido por padrão) -->
     <section id="saleFormCard" aria-label="Formulário de venda"
       class="hidden bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
@@ -794,6 +967,7 @@
     // =====================================================================
     const STORAGE_KEYS = {
       SALES: 'a1mini_studio_sales_v1',
+      QUOTES: 'a1mini_studio_quotes_v1',
       SETTINGS: 'a1mini_studio_settings_v1',
       THEME: 'a1mini_studio_theme_v1',
       KPIS_VISIBLE: 'a1mini_studio_kpis_visible_v1',
@@ -893,6 +1067,7 @@
     // =====================================================================
     const state = {
       sales: [],
+      quotes: [],
       settings: { ...DEFAULT_SETTINGS },
       kpisVisible: false,
       visibleColumns: {},
@@ -1009,6 +1184,13 @@
       }
 
       try {
+        const savedQuotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUOTES) || 'null');
+        state.quotes = Array.isArray(savedQuotes) ? savedQuotes : [];
+      } catch (e) {
+        state.quotes = [];
+      }
+
+      try {
         const savedCols = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISIBLE_COLUMNS) || 'null');
         const defaults = getDefaultVisibleColumns();
         if (savedCols && typeof savedCols === 'object') {
@@ -1028,6 +1210,14 @@
         localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(state.sales));
       } catch (e) {
         showToast('Erro ao salvar dados no navegador.', 'error');
+      }
+    }
+
+    function saveQuotes() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.QUOTES, JSON.stringify(state.quotes));
+      } catch (e) {
+        showToast('Erro ao salvar orçamentos no navegador.', 'error');
       }
     }
 
@@ -1732,6 +1922,290 @@
       renderChart(totalAgg);
       syncMenuOrderSelect();
       renderCompletedOrdersList();
+      renderQuotesList();
+    }
+
+    // =====================================================================
+    // MÓDULO DE ORÇAMENTOS (PRÉ-IMPRESSÃO)
+    // =====================================================================
+    function computeQuoteBreakdown() {
+      const grams = parseNum('quoteGrams');
+      const printHours = parseNum('quotePrintHours');
+      const workMinutes = parseNum('quoteWorkMinutes');
+      const extras = parseNum('quoteExtras');
+
+      const kgPrice = Number(state.settings.filamentKgPrice) || 0;
+      const wasteFactor = 1 + (Number(state.settings.wastePercent) || 0) / 100;
+      const hourlyRate = Number(state.settings.hourlyEnergyMaint) || 0;
+      const laborRate = Number(state.settings.laborHourRate) || 0;
+
+      const materialCost = Number(((grams / 1000) * kgPrice * wasteFactor).toFixed(2));
+      const energyCost = Number((printHours * hourlyRate).toFixed(2));
+      const laborCost = Number(((workMinutes / 60) * laborRate).toFixed(2));
+      const totalBaseCost = Number((materialCost + energyCost + laborCost + extras).toFixed(2));
+      const suggestedPrice = Number((totalBaseCost * 2).toFixed(2));
+
+      return {
+        grams,
+        printHours,
+        workMinutes,
+        extras,
+        materialCost,
+        energyCost,
+        laborCost,
+        totalBaseCost,
+        suggestedPrice
+      };
+    }
+
+    function updateQuotePreview() {
+      const calc = computeQuoteBreakdown();
+      document.getElementById('qPreviewMatCost').textContent = formatBRL(calc.materialCost);
+      document.getElementById('qPreviewEnergyCost').textContent = formatBRL(calc.energyCost);
+      document.getElementById('qPreviewLaborCost').textContent = formatBRL(calc.laborCost);
+      document.getElementById('qPreviewTotalBase').textContent = formatBRL(calc.totalBaseCost);
+      document.getElementById('qPreviewSuggested').textContent = formatBRL(calc.suggestedPrice);
+    }
+
+    function openQuotePanel(focusItem = true) {
+      const card = document.getElementById('quoteCard');
+      card.classList.remove('hidden');
+      updateQuotePreview();
+      renderQuotesList();
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (focusItem) {
+        setTimeout(() => document.getElementById('quoteItem').focus(), 120);
+      }
+    }
+
+    function closeQuotePanel() {
+      resetQuoteForm();
+      document.getElementById('quoteCard').classList.add('hidden');
+    }
+
+    function resetQuoteForm() {
+      document.getElementById('quoteForm').reset();
+      document.getElementById('editingQuoteId').value = '';
+      document.getElementById('quoteBadge').textContent = 'PRÉ-IMPRESSÃO / ORÇAMENTO';
+      document.getElementById('quoteTitle').textContent = 'Novo Orçamento de Impressão 3D';
+      document.getElementById('btnSubmitQuote').textContent = 'Registrar Orçamento';
+      updateQuotePreview();
+    }
+
+    function handleQuoteSubmit(e) {
+      e.preventDefault();
+      const item = (document.getElementById('quoteItem').value || '').trim();
+      if (!item) {
+        showToast('Informe o projeto ou peça a fabricar.', 'error');
+        return;
+      }
+
+      const calc = computeQuoteBreakdown();
+      const manualPrice = parseNum('quoteQuotedPrice');
+      const finalQuotedPrice = manualPrice > 0 ? manualPrice : calc.suggestedPrice;
+
+      const payload = {
+        date: new Date().toISOString().slice(0, 10),
+        item,
+        channel: (document.getElementById('quoteChannel').value || '').trim(),
+        material: (document.getElementById('quoteMaterial').value || '').trim(),
+        grams: calc.grams,
+        printHours: calc.printHours,
+        workMinutes: calc.workMinutes,
+        extras: calc.extras,
+        materialCost: calc.materialCost,
+        energyCost: calc.energyCost,
+        laborCost: calc.laborCost,
+        totalBaseCost: calc.totalBaseCost,
+        quotedPrice: finalQuotedPrice
+      };
+
+      const editingId = document.getElementById('editingQuoteId').value;
+      if (editingId) {
+        const idx = state.quotes.findIndex((q) => q.id === editingId);
+        if (idx !== -1) {
+          state.quotes[idx] = { ...state.quotes[idx], ...payload };
+          showToast('Orçamento atualizado!');
+        }
+      } else {
+        state.quotes.unshift({
+          id: 'quote-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          ...payload
+        });
+        showToast('Orçamento registrado!');
+      }
+
+      saveQuotes();
+      resetQuoteForm();
+      renderQuotesList();
+    }
+
+    function startEditQuote(quoteId) {
+      const q = state.quotes.find((item) => item.id === quoteId);
+      if (!q) return;
+
+      document.getElementById('editingQuoteId').value = q.id;
+      document.getElementById('quoteItem').value = q.item || '';
+      document.getElementById('quoteChannel').value = q.channel || '';
+      document.getElementById('quoteMaterial').value = q.material || '';
+      document.getElementById('quoteGrams').value = q.grams ?? '';
+      document.getElementById('quotePrintHours').value = q.printHours ?? '';
+      document.getElementById('quoteWorkMinutes').value = q.workMinutes ?? '';
+      document.getElementById('quoteExtras').value = q.extras ?? '';
+      document.getElementById('quoteQuotedPrice').value = q.quotedPrice ?? '';
+
+      document.getElementById('quoteBadge').textContent = 'EDITANDO ORÇAMENTO';
+      document.getElementById('quoteTitle').textContent = 'Editar Orçamento';
+      document.getElementById('btnSubmitQuote').textContent = 'Salvar Alterações';
+
+      updateQuotePreview();
+      openQuotePanel(true);
+    }
+
+    function convertQuoteToOrder(quoteId) {
+      const q = state.quotes.find((item) => item.id === quoteId);
+      if (!q) return;
+
+      const newOrderId = 'sale-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      state.sales.unshift({
+        id: newOrderId,
+        status: 'Em pedido',
+        date: new Date().toISOString().slice(0, 10),
+        item: q.item,
+        channel: q.channel || '',
+        material: q.material || '',
+        gross: Number(q.quotedPrice) || Number(q.totalBaseCost) || 0,
+        fees: Number(q.extras) || 0,
+        materialCost: Number(q.materialCost) || 0,
+        energyCost: Number(q.energyCost) || 0,
+        laborCost: Number(q.laborCost) || 0
+      });
+
+      state.quotes = state.quotes.filter((item) => item.id !== quoteId);
+      state.selectedOrderId = newOrderId;
+      saveSales();
+      saveQuotes();
+      refreshAll();
+      showToast(`"${q.item}" aprovado e enviado para Lançamentos de Vendas!`);
+    }
+
+    function deleteQuote(quoteId) {
+      const q = state.quotes.find((item) => item.id === quoteId);
+      if (!q) return;
+      openConfirmModal(
+        'Excluir orçamento',
+        `Deseja remover o orçamento de "${q.item}"?`,
+        () => {
+          state.quotes = state.quotes.filter((item) => item.id !== quoteId);
+          saveQuotes();
+          if (document.getElementById('editingQuoteId').value === quoteId) {
+            resetQuoteForm();
+          }
+          renderQuotesList();
+          showToast('Orçamento excluído.', 'info');
+        }
+      );
+    }
+
+    function renderQuotesList() {
+      const tbody = document.getElementById('quotesTableBody');
+      const tfoot = document.getElementById('quotesTableFoot');
+      const countBadge = document.getElementById('quotesCountBadge');
+      const searchInput = document.getElementById('quoteSearch');
+      if (!tbody || !tfoot) return;
+
+      const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      const filteredQuotes = query
+        ? state.quotes.filter((q) => `${q.item || ''} ${q.channel || ''} ${q.material || ''}`.toLowerCase().includes(query))
+        : state.quotes;
+
+      if (countBadge) countBadge.textContent = String(state.quotes.length);
+
+      if (!filteredQuotes.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-8 px-4 text-center text-slate-400 dark:text-slate-500">
+              ${state.quotes.length ? 'Nenhum orçamento corresponde à busca.' : 'Nenhum orçamento registrado ainda. Preencha os dados acima para salvar uma pré-avaliação antes de imprimir.'}
+            </td>
+          </tr>
+        `;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      const editingQuoteId = document.getElementById('editingQuoteId').value;
+      let totalGrams = 0;
+      let totalHours = 0;
+      let totalBase = 0;
+      let totalLabor = 0;
+      let totalQuoted = 0;
+
+      tbody.innerHTML = filteredQuotes.map((q) => {
+        const grams = Number(q.grams) || 0;
+        const hours = Number(q.printHours) || 0;
+        const base = Number(q.totalBaseCost) || 0;
+        const labor = Number(q.laborCost) || 0;
+        const quoted = Number(q.quotedPrice) || 0;
+
+        totalGrams += grams;
+        totalHours += hours;
+        totalBase += base;
+        totalLabor += labor;
+        totalQuoted += quoted;
+
+        const isEditing = editingQuoteId === q.id;
+        const rowHighlight = isEditing
+          ? 'bg-amber-50/70 dark:bg-amber-950/25'
+          : 'hover:bg-slate-50/90 dark:hover:bg-slate-800/40';
+
+        return `
+          <tr class="${rowHighlight} transition-colors">
+            <td class="py-3 px-3.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${formatDateBR(q.date)}</td>
+            <td class="py-3 px-3.5 font-semibold text-slate-900 dark:text-white min-w-[180px]">${escapeHTML(q.item)}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap text-slate-600 dark:text-slate-300">${escapeHTML(q.channel || '-')}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                ${escapeHTML(q.material || '-')}
+              </span>
+            </td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">${grams}g</td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap text-slate-600 dark:text-slate-300">${hours.toFixed(1).replace('.', ',')}h</td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap font-semibold text-rose-600 dark:text-rose-400">${formatBRL(base)}</td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap text-amber-600 dark:text-amber-400">${formatBRL(labor)}</td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap font-bold text-indigo-600 dark:text-indigo-400">${formatBRL(quoted)}</td>
+            <td class="py-3 px-3.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-quote-action="approve" data-quote-id="${escapeHTML(q.id)}" title="Aprovar e enviar para Lançamentos de Vendas"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition cursor-pointer">
+                  Aprovar Pedido
+                </button>
+                <button type="button" data-quote-action="edit" data-quote-id="${escapeHTML(q.id)}" title="Editar orçamento"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition cursor-pointer">
+                  Editar
+                </button>
+                <button type="button" data-quote-action="delete" data-quote-id="${escapeHTML(q.id)}" title="Excluir orçamento"
+                  class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition cursor-pointer">
+                  Excluir
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="py-3 px-3.5 text-xs uppercase text-slate-500 dark:text-slate-400 whitespace-nowrap">
+            Total (${filteredQuotes.length})
+          </td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap text-slate-700 dark:text-slate-200">${totalGrams}g</td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap text-slate-700 dark:text-slate-200">${totalHours.toFixed(1).replace('.', ',')}h</td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap text-rose-600 dark:text-rose-400">${formatBRL(totalBase)}</td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap text-amber-600 dark:text-amber-400">${formatBRL(totalLabor)}</td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap text-indigo-600 dark:text-indigo-400">${formatBRL(totalQuoted)}</td>
+          <td></td>
+        </tr>
+      `;
     }
 
     // =====================================================================
@@ -1992,6 +2466,7 @@
 
       saveSettingsToStorage();
       syncSettingsUI();
+      updateQuotePreview();
       showToast('Configurações salvas!');
     }
 
@@ -2165,6 +2640,37 @@
       document.getElementById('btnOpenNewSale').addEventListener('click', () => {
         resetForm(true);
         openSaleForm(true);
+      });
+
+      document.getElementById('btnOpenQuote').addEventListener('click', () => {
+        resetQuoteForm();
+        openQuotePanel(true);
+      });
+
+      document.getElementById('btnCloseQuote').addEventListener('click', closeQuotePanel);
+      document.getElementById('btnClearQuoteForm').addEventListener('click', resetQuoteForm);
+      document.getElementById('quoteForm').addEventListener('submit', handleQuoteSubmit);
+
+      ['quoteGrams', 'quotePrintHours', 'quoteWorkMinutes', 'quoteExtras', 'quoteQuotedPrice'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateQuotePreview);
+      });
+
+      document.getElementById('btnUseSuggestedPrice').addEventListener('click', () => {
+        const { suggestedPrice } = computeQuoteBreakdown();
+        document.getElementById('quoteQuotedPrice').value = suggestedPrice.toFixed(2);
+        updateQuotePreview();
+      });
+
+      document.getElementById('quoteSearch').addEventListener('input', renderQuotesList);
+
+      document.getElementById('quotesTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-quote-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-quote-action');
+        const id = btn.getAttribute('data-quote-id');
+        if (action === 'approve') convertQuoteToOrder(id);
+        else if (action === 'edit') startEditQuote(id);
+        else if (action === 'delete') deleteQuote(id);
       });
 
       document.getElementById('btnToggleSettings').addEventListener('click', () => openSettingsDrawer());
@@ -2391,6 +2897,9 @@
           closeConfirmModal();
           closeMenuDrawer();
           closeSettingsDrawer();
+          if (!document.getElementById('quoteCard').classList.contains('hidden')) {
+            closeQuotePanel();
+          }
           if (!document.getElementById('saleFormCard').classList.contains('hidden')) {
             closeSaleForm();
           }
